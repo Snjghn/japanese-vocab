@@ -1,11 +1,11 @@
-const CACHE_NAME = "japanese-vocab-v2-mobile-search";
+const CACHE_NAME = "japanese-vocab-v3-n4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./styles.css?v=20261022-mobile-search",
-  "./words.js?v=20261022-mobile-search",
-  "./app.js?v=20261022-mobile-search",
+  "./words.js?v=n4-490",
+  "./app.js?v=n4-490",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",

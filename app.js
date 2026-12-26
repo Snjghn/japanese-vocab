@@ -30,14 +30,15 @@ const CATEGORY_ORDER = [
   "반대어",
   "날씨",
   "기타",
-  "동사"
+  "동사",
+  "N4"
 ];
 const GENERAL_CATEGORIES = CATEGORY_ORDER.slice(0, 7);
 const ADJECTIVE_CATEGORY_GROUPS = [
   { title: "な 형용사", japaneseTitle: "な形容詞", categories: ["な 형용사 반대어", "な 형용사"] },
   { title: "い 형용사", japaneseTitle: "い形容詞", categories: ["색", "맛", "반대어", "날씨", "기타"] }
 ];
-const TRAILING_CATEGORIES = ["동사"];
+const TRAILING_CATEGORIES = ["동사", "N4"];
 const OPPOSITE_COLUMN_LAYOUTS = {
   "な 형용사 반대어": { total: 6, firstColumn: 3 },
   "い 형용사 반대어": { total: 20, firstColumn: 10 },

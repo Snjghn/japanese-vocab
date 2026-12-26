@@ -487,5 +487,6 @@ window.defaultWords = [
   { id: "w-486", kanji: "終える", hiragana: "おえる", meaning: "끝내다", tag: "동사", verbGroup: 2 },
   { id: "w-487", kanji: "つく", hiragana: "つく", meaning: "붙다/켜지다", prompt: "붙다, 켜지다 (자동사)", tag: "동사", verbGroup: 1 },
   { id: "w-488", kanji: "つける", hiragana: "つける", meaning: "붙이다/켜다", prompt: "붙이다, 켜다 (타동사)", tag: "동사", verbGroup: 2 },
-  { id: "w-489", kanji: "治す", hiragana: "なおす", meaning: "치료하다/고치다", tag: "동사", verbGroup: 1 }
+  { id: "w-489", kanji: "治す", hiragana: "なおす", meaning: "치료하다/고치다", tag: "동사", verbGroup: 1 },
+  { id: "w-490", kanji: "坂", hiragana: "さか", meaning: "비탈길, 고개", tag: "N4" }
 ];
