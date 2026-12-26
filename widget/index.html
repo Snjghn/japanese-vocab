@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#245fc7" />
+    <title>아이폰 잠금 화면 단어 위젯</title>
+    <link rel="stylesheet" href="./setup.css" />
+    <script src="./setup.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <a class="back" href="../">← 단어장으로</a>
+      <h1>잠금 화면에<br />일본어 한 단어</h1>
+      <p>잠금 화면의 캘린더 위젯 자리에 한자·요미카타·뜻을 표시합니다. Scriptable 앱에서 한 번 설정하면 현재 단어장을 계속 불러옵니다.</p>
+      <div class="sample" aria-label="표시 예시">
+        <span>N4</span><strong lang="ja">坂</strong><span lang="ja">さか</span><b>비탈길, 고개</b>
+      </div>
+      <p class="hint">표시 예시입니다. 한 시간 단위로 단어가 바뀌도록 요청하며, 실제 갱신 시점은 iOS가 정합니다.</p>
+
+      <section>
+        <h2>1. Scriptable 설치</h2>
+        <p>아이폰에서 최신 Scriptable 앱을 설치하고 한 번 열어 주세요. 잠금 화면 위젯에는 iOS 16 이상이 필요합니다.</p>
+        <a class="button" href="https://apps.apple.com/app/id1405459188">App Store에서 Scriptable 열기</a>
+      </section>
+
+      <section>
+        <h2>2. 단어 위젯 넣기</h2>
+        <p>아래 버튼으로 코드를 복사한 뒤 Scriptable의 <strong>+</strong>를 눌러 붙여 넣으세요. 이름을 <strong>일본어 단어</strong>로 정하고 <strong>▶︎</strong>를 눌러 미리보기를 확인하세요.</p>
+        <button class="button" id="copyScript" type="button" disabled>코드 불러오는 중…</button>
+        <a class="button secondary" href="scriptable:///add">Scriptable에서 새 스크립트 열기</a>
+        <p id="copyStatus" class="hint" role="status" aria-live="polite"></p>
+        <details>
+          <summary>직접 복사하거나 파일로 받기</summary>
+          <textarea id="scriptSource" readonly aria-label="Scriptable 위젯 코드" spellcheck="false"></textarea>
+          <a href="./JapaneseVocabulary.js" download>위젯 스크립트 파일 받기</a>
+        </details>
+      </section>
+
+      <section>
+        <h2>3. 캘린더 자리에 추가</h2>
+        <ol>
+          <li>잠금 화면을 길게 누른 뒤 <strong>사용자화 → 잠금 화면</strong>을 여세요.</li>
+          <li>시계 아래의 위젯 영역을 누르고 기존 캘린더 위젯을 빼세요.</li>
+          <li><strong>Scriptable → 직사각형 위젯</strong>을 추가하세요.</li>
+          <li>추가한 위젯을 눌러 <strong>Script에 ‘일본어 단어’</strong>를 선택하고 완료하세요.</li>
+        </ol>
+        <p>기본값은 전체 단어입니다. <strong>Parameter에 N4</strong>를 입력하면 N4 단어만 나옵니다. 비워 두거나 <strong>전체</strong>를 입력하면 전체 단어로 돌아갑니다.</p>
+      </section>
+
+      <section>
+        <h2>이렇게 사용하세요</h2>
+        <ul>
+          <li>단어장을 업데이트하면 위젯도 다음 데이터 갱신 때 새 목록을 불러옵니다.</li>
+          <li>한 번 불러온 목록은 기기에 저장되어 인터넷이 없어도 사용할 수 있습니다.</li>
+          <li>위젯을 누르면 웹 단어장이 열립니다.</li>
+          <li>웹 단어장의 학습 기록이나 선택 범위는 위젯과 동기화되지 않습니다.</li>
+        </ul>
+        <p class="hint">잠금 화면 목록에서 Scriptable이 보이지 않으면 앱을 한 번 실행하고 최신 버전인지 확인하세요.</p>
+      </section>
+    </main>
+  </body>
+</html>
