@@ -13,9 +13,9 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="./styles.css?v=20261022-mobile-search" />
+    <link rel="stylesheet" href="./styles.css?v=quiz-reading-toggle" />
     <script src="./words.js?v=n4-513" defer></script>
-    <script src="./app.js?v=n4-490" defer></script>
+    <script src="./app.js?v=quiz-reading-toggle" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -144,13 +144,16 @@
               <button class="ghost-button" id="newQuiz" type="button">새 문제</button>
             </div>
             <div class="quiz-box">
-              <div class="question-count">
-                <button class="quiz-progress" id="quizProgress" type="button" aria-expanded="false">0 / 0</button>
-                <form class="question-count-popover" id="quizCountForm" hidden>
-                  <label for="quizCountInput">문제 수</label>
-                  <input id="quizCountInput" type="number" min="1" inputmode="numeric" autocomplete="off" />
-                  <button class="small-button" type="submit">적용</button>
-                </form>
+              <div class="quiz-toolbar">
+                <div class="question-count">
+                  <button class="quiz-progress" id="quizProgress" type="button" aria-expanded="false">0 / 0</button>
+                  <form class="question-count-popover" id="quizCountForm" hidden>
+                    <label for="quizCountInput">문제 수</label>
+                    <input id="quizCountInput" type="number" min="1" inputmode="numeric" autocomplete="off" />
+                    <button class="small-button" type="submit">적용</button>
+                  </form>
+                </div>
+                <button class="ghost-button quiz-reading-toggle" id="quizReadingToggle" type="button" aria-pressed="true" aria-controls="quizQuestion">요미카타 숨기기</button>
               </div>
               <h3 id="quizQuestion" lang="ja">문제를 준비 중입니다.</h3>
               <div class="choice-grid" id="choiceGrid"></div>

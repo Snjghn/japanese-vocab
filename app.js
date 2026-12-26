@@ -243,6 +243,7 @@ const state = {
   searchTerms: [],
   limit: "",
   showReading: false,
+  quizShowReading: true,
   quizQuestionCount: DEFAULT_QUESTION_COUNT,
   writingQuestionCount: DEFAULT_QUESTION_COUNT,
   oppositeQuestionCount: DEFAULT_QUESTION_COUNT,
@@ -543,6 +544,7 @@ function loadSettings() {
   try {
     const parsed = JSON.parse(saved);
     state.showReading = Boolean(parsed.showReading);
+    state.quizShowReading = parsed.quizShowReading !== false;
     state.keepFlipped = Boolean(parsed.keepFlipped);
     state.flipped = state.keepFlipped;
     state.quizQuestionCount = sanitizeQuestionCount(parsed.quizQuestionCount);
@@ -576,6 +578,7 @@ function saveSettings() {
     SETTINGS_KEY,
     JSON.stringify({
       showReading: state.showReading,
+      quizShowReading: state.quizShowReading,
       keepFlipped: state.keepFlipped,
       quizQuestionCount: state.quizQuestionCount,
       writingQuestionCount: state.writingQuestionCount,
@@ -3228,7 +3231,20 @@ function buildQuiz() {
   renderQuiz();
 }
 
+function renderQuizReading() {
+  const toggle = $("#quizReadingToggle");
+  toggle.textContent = state.quizShowReading ? "요미카타 숨기기" : "요미카타 표시";
+  toggle.setAttribute("aria-pressed", String(state.quizShowReading));
+
+  const question = state.quiz.questions[state.quiz.index];
+  if (!question) return;
+  $("#quizQuestion").textContent = state.quizShowReading
+    ? `${question.answer.kanji} (${question.answer.hiragana})`
+    : question.answer.kanji;
+}
+
 function renderQuiz() {
+  renderQuizReading();
   const quiz = state.quiz;
   const question = quiz.questions[quiz.index];
 
@@ -3241,7 +3257,6 @@ function renderQuiz() {
   }
 
   setQuestionProgress("quiz", `${quiz.index + 1} / ${quiz.questions.length}`);
-  $("#quizQuestion").textContent = `${question.answer.kanji} (${question.answer.hiragana})`;
   $("#choiceGrid").innerHTML = question.choices
     .map(
       (choice, index) => `
@@ -3580,6 +3595,11 @@ function bindEvents() {
   $("#hardCard").addEventListener("click", () => markHard());
   $("#resetStudy").addEventListener("click", resetStudy);
   $("#newQuiz").addEventListener("click", buildQuiz);
+  $("#quizReadingToggle").addEventListener("click", () => {
+    state.quizShowReading = !state.quizShowReading;
+    saveSettings();
+    renderQuizReading();
+  });
   $("#newWriting").addEventListener("click", buildWritingQuiz);
   $("#newOppositeQuiz").addEventListener("click", buildOppositeQuiz);
   $("#newKanjiReading").addEventListener("click", buildKanjiReadingQuiz);

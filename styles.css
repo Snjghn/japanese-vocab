@@ -766,6 +766,32 @@ button:disabled {
   line-height: 1.15;
 }
 
+.quiz-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.quiz-toolbar .question-count {
+  margin: 0;
+}
+
+.quiz-reading-toggle {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 0.85rem;
+}
+
+.quiz-reading-toggle[aria-pressed="true"] {
+  border-color: rgba(36, 95, 199, 0.24);
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
 .question-count {
   position: relative;
   width: max-content;
