@@ -5,8 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#245fc7" />
     <title>아이폰 잠금 화면 단어 위젯</title>
-    <link rel="stylesheet" href="./setup.css?v=custom-interval" />
-    <script src="./setup.js?v=custom-interval" defer></script>
+    <link rel="stylesheet" href="./setup.css?v=flexible-scope" />
+    <script src="./scope.js?v=flexible-scope" defer></script>
+    <script src="./setup.js?v=flexible-scope" defer></script>
   </head>
   <body>
     <main>
@@ -27,14 +28,14 @@
       <section>
         <h2>2. 단어 위젯 넣기</h2>
         <p>아래 버튼으로 코드를 복사한 뒤 Scriptable의 <strong>+</strong>를 눌러 붙여 넣으세요. 이름을 <strong>일본어 단어</strong>로 정하고 <strong>▶︎</strong>를 눌러 미리보기를 확인하세요.</p>
-        <p><strong>이미 설치했다면</strong> 기존 ‘일본어 단어’ 스크립트의 내용을 새 코드로 한 번 교체하세요. 이후 간격을 바꿀 때는 위젯의 Parameter만 수정하면 됩니다.</p>
+        <p><strong>이미 설치했다면</strong> 기존 ‘일본어 단어’ 스크립트의 내용을 새 코드로 한 번 교체하세요. 이후 범위나 간격을 바꿀 때는 위젯의 Parameter만 수정하면 됩니다.</p>
         <button class="button" id="copyScript" type="button" disabled>코드 불러오는 중…</button>
         <a class="button secondary" href="scriptable:///add">Scriptable에서 새 스크립트 열기</a>
         <p id="copyStatus" class="hint" role="status" aria-live="polite"></p>
         <details>
           <summary>직접 복사하거나 파일로 받기</summary>
           <textarea id="scriptSource" readonly aria-label="Scriptable 위젯 코드" spellcheck="false"></textarea>
-          <a href="./JapaneseVocabulary.js?v=custom-interval" download>위젯 스크립트 파일 받기</a>
+          <a href="./JapaneseVocabulary.js?v=flexible-scope" download>위젯 스크립트 파일 받기</a>
         </details>
       </section>
 
@@ -50,16 +51,46 @@
       </section>
 
       <section id="widgetSettings">
-        <h2>4. 단어 변경 간격 정하기</h2>
+        <h2>4. 단어 범위와 변경 간격 정하기</h2>
         <p>분류와 간격을 선택하고 설정값을 복사해 <strong>잠금 화면의 위젯 → Parameter</strong>에 붙여 넣으세요.</p>
         <div class="settings-grid">
           <label for="widgetScope">단어 범위
-            <select id="widgetScope"><option value="전체">전체 단어</option><option value="N4">N4만</option></select>
+            <select id="widgetScope">
+              <option value="전체">전체 단어</option><option value="N4">N4만</option>
+              <optgroup id="widgetCategoryOptions" label="분류별"></optgroup>
+              <optgroup label="직접 고르기">
+                <option value="__categories__">분류 여러 개</option>
+                <option value="__words__">단어 선택</option>
+                <option value="__custom__">직접 입력</option>
+              </optgroup>
+            </select>
           </label>
           <label for="widgetInterval">변경 간격 (분)
             <input id="widgetInterval" type="number" min="1" step="1" inputmode="numeric" value="60" aria-describedby="settingsStatus" />
           </label>
         </div>
+        <fieldset class="scope-panel" id="categoryPanel" hidden>
+          <legend>함께 표시할 분류</legend>
+          <div class="category-options" id="categoryChoices"></div>
+        </fieldset>
+        <fieldset class="scope-panel" id="wordPanel" hidden>
+          <legend>원하는 단어 선택</legend>
+          <label class="sr-only" for="widgetWordSearch">단어 검색</label>
+          <input id="widgetWordSearch" type="search" placeholder="한자, 요미카타, 뜻, 분류 검색" autocomplete="off" />
+          <div class="word-picker-actions">
+            <button type="button" id="selectMatchingWords">검색 결과 모두 선택</button>
+            <button type="button" id="clearWidgetWords">선택 해제</button>
+          </div>
+          <p class="hint" id="wordPickerCount" aria-live="polite"></p>
+          <div class="word-options" id="wordChoices"></div>
+          <button class="button secondary" type="button" id="moreWidgetWords" hidden>더 보기</button>
+        </fieldset>
+        <div class="scope-panel" id="customPanel" hidden>
+          <label for="widgetCustomScope">분류·단어를 직접 입력</label>
+          <input id="widgetCustomScope" type="text" placeholder="예: N4+동사+!治す" autocomplete="off" aria-describedby="settingsStatus" />
+          <p class="hint"><strong>+</strong>로 묶고 <strong>!</strong>로 제외합니다. 분류 이름, 한자·요미카타, 단어 ID를 쓸 수 있습니다.</p>
+        </div>
+        <p class="scope-count" id="scopeMatchCount" aria-live="polite">단어 목록 불러오는 중…</p>
         <div class="interval-presets" aria-label="간격 빠른 선택">
           <button type="button" data-interval="5">5분</button>
           <button type="button" data-interval="15">15분</button>
@@ -73,6 +104,18 @@
         <button class="button" id="copySettings" type="button">설정값 복사</button>
         <p class="hint" id="settingsStatus" role="status" aria-live="polite"></p>
         <p class="hint">예: <strong>N4,30</strong>은 N4 단어를 30분 단위로 선택합니다. 1분부터 직접 입력할 수 있지만, iOS의 위젯 갱신이 늦어지면 화면의 단어도 늦게 바뀔 수 있습니다.</p>
+        <details>
+          <summary>파라미터 직접 입력 예시</summary>
+          <ul class="parameter-examples">
+            <li><code>동사,30</code> — 동사만</li>
+            <li><code>N4+동사,30</code> — N4와 동사를 함께</li>
+            <li><code>전체+!동사,30</code> — 전체에서 동사 제외</li>
+            <li><code>坂+祖父,30</code> — 이 두 단어만</li>
+            <li><code>N4+!治す,30</code> — N4에서 治す 제외</li>
+            <li><code>w-491..w-500,30</code> — 해당 ID 구간의 단어만</li>
+          </ul>
+          <p class="hint">단어를 직접 고르면 선택한 ID가 설정값에 담깁니다. 새 단어까지 자동으로 포함하려면 분류를 선택하세요.</p>
+        </details>
       </section>
 
       <section>

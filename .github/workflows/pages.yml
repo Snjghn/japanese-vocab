@@ -29,6 +29,8 @@ jobs:
           node-version: '22'
       - name: Export widget vocabulary
         run: node scripts/export-widget-words.mjs
+      - name: Build Scriptable widget
+        run: node scripts/build-widget-script.mjs
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
