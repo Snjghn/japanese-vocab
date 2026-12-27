@@ -106,6 +106,7 @@ const VocabularyScope = (() => {
 // 일본어 단어장 · Scriptable 잠금 화면 위젯
 // 직사각형 위젯을 선택하세요. Parameter: 전체,60 또는 N4,30 (분 단위)
 // 범위 예: N4+동사 / 전체+!동사 / 坂+祖父 / w-491..w-500
+// 직사각형: 왼쪽은 큰 단어, 오른쪽은 요미카타와 뜻
 // 기존 전체/N4 설정은 60분 간격으로 유지됩니다.
 // 설치 안내: https://snjghn.github.io/japanese-vocab/widget/
 
@@ -155,6 +156,65 @@ function addLine(widget, value, font, opacity = 1) {
   return line;
 }
 
+function wordStyle(value) {
+  const length = [...value].length;
+  if (length <= 1) return { size: 48, lines: 1 };
+  if (length <= 2) return { size: 36, lines: 1 };
+  if (length <= 4) return { size: 26, lines: 2 };
+  if (length <= 6) return { size: 24, lines: 2 };
+  if (length <= 8) return { size: 19, lines: 2 };
+  return { size: 17, lines: 3 };
+}
+
+function renderRectangle(widget, word) {
+  const width = 76;
+  const height = 64;
+  widget.addSpacer();
+  const row = widget.addStack();
+  row.layoutHorizontally();
+  row.centerAlignContent();
+  row.addSpacer();
+
+  const left = row.addStack();
+  left.layoutVertically();
+  left.centerAlignContent();
+  left.size = new Size(width, height);
+  left.addSpacer();
+  const style = wordStyle(word.kanji);
+  const wordText = addLine(left, word.kanji, Font.boldSystemFont(style.size));
+  wordText.lineLimit = style.lines;
+  wordText.minimumScaleFactor = 0.6;
+  wordText.centerAlignText();
+  left.addSpacer();
+
+  row.addSpacer(8);
+  const right = row.addStack();
+  right.layoutVertically();
+  right.size = new Size(width, height);
+
+  const reading = right.addStack();
+  reading.layoutVertically();
+  reading.size = new Size(width, 28);
+  reading.addSpacer();
+  const readingText = addLine(reading, word.hiragana, Font.mediumSystemFont(18), 0.9);
+  readingText.lineLimit = 2;
+  readingText.minimumScaleFactor = 0.6;
+  reading.addSpacer();
+
+  right.addSpacer(4);
+  const meaning = right.addStack();
+  meaning.layoutVertically();
+  meaning.size = new Size(width, 32);
+  meaning.addSpacer();
+  const meaningText = addLine(meaning, word.meaning, Font.boldSystemFont(16));
+  meaningText.lineLimit = 2;
+  meaningText.minimumScaleFactor = 0.6;
+  meaning.addSpacer();
+
+  row.addSpacer();
+  widget.addSpacer();
+}
+
 const widget = new ListWidget();
 widget.url = SITE_URL;
 widget.setPadding(3, 4, 3, 4);
@@ -191,6 +251,8 @@ if (!validInterval) {
   } else if (family === "accessoryCircular") {
     addLine(widget, word.kanji, Font.boldSystemFont(15));
     addLine(widget, word.meaning, Font.systemFont(9), 0.8);
+  } else if (family === "accessoryRectangular") {
+    renderRectangle(widget, word);
   } else {
     addLine(widget, selection.label, Font.mediumSystemFont(9), 0.7);
     addLine(widget, word.kanji, Font.boldSystemFont(20));

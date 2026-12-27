@@ -90,7 +90,7 @@ async function loadCatalog() {
 
 async function loadScript() {
   try {
-    const response = await fetch("./JapaneseVocabulary.js?v=flexible-scope");
+    const response = await fetch("./JapaneseVocabulary.js?v=split-layout");
     if (!response.ok) throw new Error("스크립트 다운로드 실패");
     source.value = await response.text();
     copyButton.textContent = "위젯 코드 복사";
