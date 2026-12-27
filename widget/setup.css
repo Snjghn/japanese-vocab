@@ -11,7 +11,7 @@ ol, ul { padding-left: 22px; }
 section { padding: 20px; margin-top: 18px; background: white; border: 1px solid #d9e1ea; border-radius: 12px; }
 .button { display: flex; align-items: center; justify-content: center; min-height: 48px; width: 100%; margin: 10px 0; padding: 12px; border: 1px solid #245fc7; border-radius: 8px; background: #245fc7; color: white; font: inherit; font-weight: 700; text-decoration: none; text-align: center; cursor: pointer; }
 .secondary { color: #245fc7; background: white; }
-button:disabled { opacity: .65; cursor: wait; }
+button:disabled { opacity: .65; cursor: not-allowed; }
 button:focus-visible, a:focus-visible { outline: 3px solid #94b9fb; outline-offset: 3px; }
 .hint { font-size: .85rem; color: #617083; }
 .sample { display: grid; width: 190px; min-height: 100px; gap: 2px; padding: 12px 16px; margin: 24px auto 12px; border-radius: 14px; color: white; background: #20242d; }
@@ -19,3 +19,12 @@ button:focus-visible, a:focus-visible { outline: 3px solid #94b9fb; outline-offs
 .sample span, .sample b { font-size: 12px; }
 summary { cursor: pointer; padding: 8px 0; }
 textarea { width: 100%; min-height: 180px; margin: 12px 0; padding: 10px; font-size: 16px; border: 1px solid #d9e1ea; border-radius: 6px; resize: vertical; }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.settings-grid label { display: grid; gap: 8px; font-size: .9rem; font-weight: 600; }
+.settings-grid input, .settings-grid select, #widgetParameter { min-width: 0; width: 100%; min-height: 48px; padding: 10px; border: 1px solid #d9e1ea; border-radius: 8px; background: white; color: inherit; font: inherit; font-size: 16px; }
+.interval-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.interval-presets button { min-height: 44px; padding: 8px 12px; border: 1px solid #d9e1ea; border-radius: 8px; background: #f7f9fc; color: #245fc7; font: inherit; cursor: pointer; }
+.parameter-label { display: block; margin-bottom: 8px; font-size: .9rem; }
+#widgetParameter { font-family: ui-monospace, monospace; font-weight: 600; }
+input:focus-visible, select:focus-visible { outline: 3px solid #94b9fb; outline-offset: 2px; }
+input[aria-invalid="true"] { border-color: #a83246; }

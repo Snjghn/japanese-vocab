@@ -1,11 +1,16 @@
 // 일본어 단어장 · Scriptable 잠금 화면 위젯
-// 직사각형 위젯을 선택하세요. Parameter: 전체(기본) 또는 N4
+// 직사각형 위젯을 선택하세요. Parameter: 전체,60 또는 N4,30 (분 단위)
+// 기존 전체/N4 설정은 60분 간격으로 유지됩니다.
 // 설치 안내: https://snjghn.github.io/japanese-vocab/widget/
 
 const SITE_URL = "https://snjghn.github.io/japanese-vocab/";
 const DATA_URL = SITE_URL + "widget/words.json";
-const HOUR = 60 * 60 * 1000;
-const scope = String(args.widgetParameter || "전체").trim() || "전체";
+const MINUTE = 60 * 1000;
+const parts = String(args.widgetParameter || "").normalize("NFKC").split(",").map((part) => part.trim());
+const minutesOnly = parts.length === 1 && /^-?\d+(?:\.\d+)?$/.test(parts[0]);
+const scope = minutesOnly ? "전체" : parts[0] || "전체";
+const intervalMinutes = Number(minutesOnly ? parts[0] : parts[1] || 60);
+const interval = intervalMinutes * MINUTE;
 const fm = FileManager.local();
 const cachePath = fm.joinPath(fm.documentsDirectory(), "japanese-vocabulary-widget-v1.json");
 
@@ -48,14 +53,22 @@ const widget = new ListWidget();
 widget.url = SITE_URL;
 widget.setPadding(3, 4, 3, 4);
 const now = Date.now();
-const bucket = Math.floor(now / HOUR);
-widget.refreshAfterDate = new Date((bucket + 1) * HOUR + 60 * 1000);
-const allWords = await loadWords();
+const bucket = Math.floor(now / interval);
+const nextRefresh = (bucket + 1) * interval + 1000;
+const validInterval = parts.length <= 2 && Number.isSafeInteger(intervalMinutes) && intervalMinutes >= 1 &&
+  Number.isSafeInteger(interval) && Number.isFinite(new Date(nextRefresh).getTime());
+widget.refreshAfterDate = new Date(validInterval ? nextRefresh : now + 60 * MINUTE);
+const allWords = validInterval ? await loadWords() : null;
 const allScopes = scope === "전체" || scope.toLowerCase() === "all";
 const words = allWords && (allScopes ? allWords : allWords.filter((word) =>
   word.categories.some((category) => category.toLowerCase() === scope.toLowerCase())));
 
-if (!words || !words.length) {
+if (!validInterval) {
+  widget.url = SITE_URL + "widget/#widgetSettings";
+  addLine(widget, "변경 간격을 확인해 주세요", Font.boldSystemFont(12));
+  widget.addSpacer(3);
+  addLine(widget, "예: N4,30 (30분 간격)", Font.systemFont(10));
+} else if (!words || !words.length) {
   widget.url = SITE_URL + "widget/";
   addLine(widget, words ? "분류를 확인해 주세요" : "단어를 불러오지 못했어요", Font.boldSystemFont(12));
   widget.addSpacer(3);

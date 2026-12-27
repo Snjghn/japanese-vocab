@@ -12,7 +12,9 @@
 
 ## 아이폰 잠금 화면 위젯
 
-[위젯 설치 안내](https://snjghn.github.io/japanese-vocab/widget/)에서 Scriptable 코드를 복사해 설치하면 캘린더 자리의 직사각형 위젯에 단어를 표시할 수 있습니다. 전체 단어가 기본이며 위젯의 Parameter에 `N4`를 입력하면 N4만 표시합니다. 실제 갱신 시점은 iOS가 결정합니다.
+[위젯 설치 안내](https://snjghn.github.io/japanese-vocab/widget/)에서 Scriptable 코드를 복사해 설치하면 캘린더 자리의 직사각형 위젯에 단어를 표시할 수 있습니다. Parameter는 `분류,간격(분)` 형식으로, `N4,30`은 N4를 30분 간격으로, `전체,120`은 전체 단어를 2시간 간격으로 선택합니다. 안내 페이지에서 원하는 간격을 입력해 설정값을 복사할 수 있습니다. 기존 `N4` 또는 빈 설정은 60분 간격으로 유지됩니다. 실제 갱신 시점은 iOS가 결정합니다.
+
+이전 버전 위젯을 사용 중이라면 Scriptable의 스크립트를 새 코드로 한 번 교체하세요. 이후 간격 변경은 위젯의 Parameter만 수정하면 됩니다.
 
 배포 시 `node scripts/export-widget-words.mjs`가 `words.js`에서 위젯용 `widget/words.json`을 생성합니다. 단어를 추가하면 다음 배포부터 위젯 목록에도 반영됩니다. Scriptable은 개인 브라우저의 학습 기록을 읽지 않습니다.
 

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#245fc7" />
     <title>아이폰 잠금 화면 단어 위젯</title>
-    <link rel="stylesheet" href="./setup.css" />
-    <script src="./setup.js" defer></script>
+    <link rel="stylesheet" href="./setup.css?v=custom-interval" />
+    <script src="./setup.js?v=custom-interval" defer></script>
   </head>
   <body>
     <main>
@@ -16,7 +16,7 @@
       <div class="sample" aria-label="표시 예시">
         <span>N4</span><strong lang="ja">坂</strong><span lang="ja">さか</span><b>비탈길, 고개</b>
       </div>
-      <p class="hint">표시 예시입니다. 한 시간 단위로 단어가 바뀌도록 요청하며, 실제 갱신 시점은 iOS가 정합니다.</p>
+      <p class="hint">표시 예시입니다. 단어 변경 간격은 아래에서 원하는 분 단위로 정할 수 있으며, 실제 갱신 시점은 iOS가 정합니다.</p>
 
       <section>
         <h2>1. Scriptable 설치</h2>
@@ -27,13 +27,14 @@
       <section>
         <h2>2. 단어 위젯 넣기</h2>
         <p>아래 버튼으로 코드를 복사한 뒤 Scriptable의 <strong>+</strong>를 눌러 붙여 넣으세요. 이름을 <strong>일본어 단어</strong>로 정하고 <strong>▶︎</strong>를 눌러 미리보기를 확인하세요.</p>
+        <p><strong>이미 설치했다면</strong> 기존 ‘일본어 단어’ 스크립트의 내용을 새 코드로 한 번 교체하세요. 이후 간격을 바꿀 때는 위젯의 Parameter만 수정하면 됩니다.</p>
         <button class="button" id="copyScript" type="button" disabled>코드 불러오는 중…</button>
         <a class="button secondary" href="scriptable:///add">Scriptable에서 새 스크립트 열기</a>
         <p id="copyStatus" class="hint" role="status" aria-live="polite"></p>
         <details>
           <summary>직접 복사하거나 파일로 받기</summary>
           <textarea id="scriptSource" readonly aria-label="Scriptable 위젯 코드" spellcheck="false"></textarea>
-          <a href="./JapaneseVocabulary.js" download>위젯 스크립트 파일 받기</a>
+          <a href="./JapaneseVocabulary.js?v=custom-interval" download>위젯 스크립트 파일 받기</a>
         </details>
       </section>
 
@@ -45,7 +46,33 @@
           <li><strong>Scriptable → 직사각형 위젯</strong>을 추가하세요.</li>
           <li>추가한 위젯을 눌러 <strong>Script에 ‘일본어 단어’</strong>를 선택하고 완료하세요.</li>
         </ol>
-        <p>기본값은 전체 단어입니다. <strong>Parameter에 N4</strong>를 입력하면 N4 단어만 나옵니다. 비워 두거나 <strong>전체</strong>를 입력하면 전체 단어로 돌아갑니다.</p>
+        <p>위젯의 <strong>Parameter</strong>에 <a href="#widgetSettings">아래에서 정한 설정값</a>을 붙여 넣으세요. 비워 두면 전체 단어가 60분 간격으로 선택됩니다.</p>
+      </section>
+
+      <section id="widgetSettings">
+        <h2>4. 단어 변경 간격 정하기</h2>
+        <p>분류와 간격을 선택하고 설정값을 복사해 <strong>잠금 화면의 위젯 → Parameter</strong>에 붙여 넣으세요.</p>
+        <div class="settings-grid">
+          <label for="widgetScope">단어 범위
+            <select id="widgetScope"><option value="전체">전체 단어</option><option value="N4">N4만</option></select>
+          </label>
+          <label for="widgetInterval">변경 간격 (분)
+            <input id="widgetInterval" type="number" min="1" step="1" inputmode="numeric" value="60" aria-describedby="settingsStatus" />
+          </label>
+        </div>
+        <div class="interval-presets" aria-label="간격 빠른 선택">
+          <button type="button" data-interval="5">5분</button>
+          <button type="button" data-interval="15">15분</button>
+          <button type="button" data-interval="30">30분</button>
+          <button type="button" data-interval="60">1시간</button>
+          <button type="button" data-interval="120">2시간</button>
+          <button type="button" data-interval="1440">하루</button>
+        </div>
+        <label class="parameter-label" for="widgetParameter">위젯에 붙여넣을 설정값</label>
+        <input id="widgetParameter" type="text" value="전체,60" readonly aria-label="위젯 Parameter 설정값" />
+        <button class="button" id="copySettings" type="button">설정값 복사</button>
+        <p class="hint" id="settingsStatus" role="status" aria-live="polite"></p>
+        <p class="hint">예: <strong>N4,30</strong>은 N4 단어를 30분 단위로 선택합니다. 1분부터 직접 입력할 수 있지만, iOS의 위젯 갱신이 늦어지면 화면의 단어도 늦게 바뀔 수 있습니다.</p>
       </section>
 
       <section>
