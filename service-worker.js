@@ -1,10 +1,10 @@
-const CACHE_NAME = "japanese-vocab-v5-quiz-reading";
+const CACHE_NAME = "japanese-vocab-v6-n4-file";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./styles.css?v=quiz-reading-toggle",
-  "./words.js?v=n4-513",
+  "./words.js?v=n4-file-1228",
   "./app.js?v=quiz-reading-toggle",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
