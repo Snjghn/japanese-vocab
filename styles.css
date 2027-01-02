@@ -407,6 +407,7 @@ button:disabled {
 
 .field {
   display: grid;
+  min-width: 0;
   gap: 6px;
   color: var(--muted);
   font-weight: 900;
@@ -420,6 +421,7 @@ button:disabled {
 .field select,
 .search-input-row input {
   width: 100%;
+  min-width: 0;
   min-height: 42px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -866,12 +868,15 @@ button:disabled {
 
 .writing-form {
   display: grid;
+  min-width: 0;
   grid-template-columns: minmax(0, 1fr) 96px;
   gap: 8px;
   margin-top: 14px;
 }
 
 .writing-form input {
+  min-width: 0;
+  width: 100%;
   min-height: 58px;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -1135,9 +1140,11 @@ button:disabled {
 
 .wordbook-dialog {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto minmax(0, 1fr);
+  min-width: 0;
   width: min(1040px, calc(100vw - 32px));
   max-height: min(760px, calc(100vh - 48px));
+  max-height: min(760px, calc(100dvh - 48px));
 }
 
 .opposite-dialog {
@@ -2302,6 +2309,52 @@ button:disabled {
   font-weight: 900;
 }
 
+.wordbook-filter {
+  min-width: 0;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.wordbook-filter > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.wordbook-filter > summary::-webkit-details-marker { display: none; }
+.wordbook-filter > summary::after { content: "▾"; margin-left: auto; color: var(--blue); }
+.wordbook-filter[open] > summary::after { transform: rotate(180deg); }
+.wordbook-filter > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.wordbook-filter > summary strong { flex: 0 0 auto; }
+#wordbookFilterSummary { color: var(--blue); font-size: 0.85rem; overflow-wrap: anywhere; }
+
+.wordbook-filter-body {
+  max-height: min(32dvh, 250px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px 12px;
+}
+
+.wordbook-filter-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.wordbook-filter-actions p { margin: 0; color: var(--muted); font-size: 0.8rem; }
+.wordbook-filter-actions button { flex: 0 0 auto; min-height: 44px; }
+.wordbook-filter fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.wordbook-filter legend { padding: 0; margin-bottom: 8px; font-size: 0.85rem; font-weight: 800; }
+.wordbook-category-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.wordbook-filter-option { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 44px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.wordbook-filter-option input { flex: 0 0 auto; width: 18px; height: 18px; margin: 0; accent-color: var(--blue); }
+.wordbook-filter-option span { min-width: 0; font-size: 0.85rem; overflow-wrap: anywhere; }
+.wordbook-filter-option small { display: block; color: var(--muted); font-size: 0.73rem; }
+.wordbook-filter-option:has(input:checked) { border-color: var(--blue); background: var(--blue-soft); }
+.wordbook-filter-option:focus-within { outline: 2px solid var(--blue); outline-offset: 1px; }
+.wordbook-filter-help { margin: 10px 0 0; color: var(--muted); font-size: 0.75rem; }
+
 .wordbook-tools {
   display: flex;
   align-items: center;
@@ -2322,6 +2375,7 @@ button:disabled {
 }
 
 .wordbook-tools .selection-actions {
+  min-width: 0;
   justify-content: flex-end;
   margin-bottom: 0;
 }
@@ -2338,6 +2392,8 @@ button:disabled {
 }
 
 .modal-mini-wordbook {
+  min-height: 0;
+  min-width: 0;
   max-height: min(58vh, 560px);
   overflow: auto;
   padding-right: 4px;
@@ -2652,12 +2708,31 @@ button:disabled {
     flex-direction: column;
   }
 
+  .wordbook-dialog {
+    width: calc(100vw - 20px);
+    padding: 12px;
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  .wordbook-dialog > .panel-head { flex-direction: row; align-items: center; margin-bottom: 10px; }
+  .wordbook-dialog > .panel-head h2 { font-size: 1.35rem; }
+  .wordbook-dialog .dialog-actions { flex: 0 0 auto; }
+  .wordbook-category-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .wordbook-filter-body { max-height: min(28dvh, 220px); }
+  .wordbook-filter-actions { align-items: flex-start; }
+  .wordbook-tools { gap: 6px; }
+
   .wordbook-tools .selection-actions {
-    justify-content: stretch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .wordbook-tools .selection-actions button {
-    flex: 1 1 140px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 6px;
+    font-size: 0.8rem;
   }
 
   .word-meta {

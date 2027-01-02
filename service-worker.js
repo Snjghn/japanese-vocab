@@ -1,11 +1,11 @@
-const CACHE_NAME = "japanese-vocab-v6-n4-file";
+const CACHE_NAME = "japanese-vocab-v7-wordbook-filters";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./styles.css?v=quiz-reading-toggle",
+  "./styles.css?v=wordbook-filters",
   "./words.js?v=n4-file-1228",
-  "./app.js?v=quiz-reading-toggle",
+  "./app.js?v=wordbook-filters",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
   "./assets/icons/icon-maskable-512.png",

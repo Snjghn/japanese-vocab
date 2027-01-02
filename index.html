@@ -13,9 +13,9 @@
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="192x192" href="./assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/apple-touch-icon.png" />
-    <link rel="stylesheet" href="./styles.css?v=quiz-reading-toggle" />
+    <link rel="stylesheet" href="./styles.css?v=wordbook-filters" />
     <script src="./words.js?v=n4-file-1228" defer></script>
-    <script src="./app.js?v=quiz-reading-toggle" defer></script>
+    <script src="./app.js?v=wordbook-filters" defer></script>
   </head>
   <body>
     <div class="app-shell">
@@ -213,6 +213,20 @@
             <button class="ghost-button" id="closeWordbook" type="button">닫기</button>
           </div>
         </div>
+        <details class="wordbook-filter" id="wordbookCategoryFilter">
+          <summary><strong>분류 필터</strong><span id="wordbookFilterSummary">전체 분류</span></summary>
+          <div class="wordbook-filter-body">
+            <div class="wordbook-filter-actions">
+              <p>원하는 분류를 여러 개 함께 고를 수 있습니다.</p>
+              <button class="small-button" id="clearCategoryFilters" type="button">전체 분류</button>
+            </div>
+            <fieldset>
+              <legend>표시할 분류</legend>
+              <div class="wordbook-category-options" id="wordbookCategoryOptions"></div>
+            </fieldset>
+            <p class="wordbook-filter-help">검색이나 ‘보기’ 필터를 사용 중이면 그 조건도 함께 적용됩니다.</p>
+          </div>
+        </details>
         <div class="wordbook-tools">
           <span id="selectionCount">0개 선택</span>
           <div class="selection-actions">

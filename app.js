@@ -4,6 +4,7 @@ const LEGACY_STORAGE_KEY = "japaneseVocabStudy:v1";
 const todayKey = new Date().toISOString().slice(0, 10);
 const DEFAULT_QUESTION_COUNT = 10;
 const SEARCH_RESULTS_SCOPE = "__search_results__";
+const MULTIPLE_CATEGORY_FILTER = "__multiple_categories__";
 const CATEGORY_LABELS = {
   "학교/직업": "학교/직업 관련",
   문화: "문화 관련",
@@ -239,6 +240,7 @@ const VERB_CARD_ORDER_INDEX = new Map(VERB_CARD_ORDER.map((id, index) => [id, in
 const state = {
   filter: "all",
   category: "all",
+  categoryFilters: [],
   search: "",
   searchTerms: [],
   limit: "",
@@ -435,6 +437,47 @@ function getOrderedCategories(words = getAllWords()) {
   return categories.sort((a, b) => getCategoryIndex(a) - getCategoryIndex(b));
 }
 
+function getCategoryFilters() {
+  if (state.category === MULTIPLE_CATEGORY_FILTER) return state.categoryFilters;
+  return state.category === "all" ? [] : [state.category];
+}
+
+function setCategoryFilterState(categories) {
+  const available = new Set(getOrderedCategories());
+  const valid = unique((Array.isArray(categories) ? categories : [])
+    .filter((category) => typeof category === "string" && category.trim())
+    .map(getDisplayTag)).filter((category) => available.has(category));
+  state.categoryFilters = valid;
+  state.category = valid.length > 1 ? MULTIPLE_CATEGORY_FILTER : valid[0] || "all";
+}
+
+function getCategoryFilterLabel() {
+  const categories = getCategoryFilters();
+  if (!categories.length) return "전체 분류";
+  return categories.length <= 2 ? categories.join(" + ") : `${categories.length}개 분류`;
+}
+
+function isWordbookCategoryVisible(category) {
+  const categories = getCategoryFilters();
+  return !categories.length || categories.includes(category);
+}
+
+function applyCategoryFilters(categories) {
+  setCategoryFilterState(categories);
+  state.lastSelectedId = null;
+  state.lastSelectedCategory = null;
+  saveSettings();
+  renderCategoryFilter();
+  if (state.selectedOnly) {
+    renderCard();
+    renderMiniWordbook();
+    renderWordList();
+  } else {
+    resetDeckView();
+  }
+  $("#miniWordbook").scrollTop = 0;
+}
+
 function sanitizeQuestionCount(value) {
   const count = Number.parseInt(value, 10);
   return Number.isFinite(count) && count > 0 ? count : DEFAULT_QUESTION_COUNT;
@@ -495,6 +538,7 @@ function sanitizeStudy() {
 
 function sanitizeSettings() {
   state.selectedIds = unique(state.selectedIds).filter((id) => getWordById(id));
+  setCategoryFilterState(getCategoryFilters());
   state.quizQuestionCount = sanitizeQuestionCount(state.quizQuestionCount);
   state.writingQuestionCount = sanitizeQuestionCount(state.writingQuestionCount);
   state.oppositeQuestionCount = sanitizeQuestionCount(state.oppositeQuestionCount);
@@ -543,6 +587,8 @@ function loadSettings() {
 
   try {
     const parsed = JSON.parse(saved);
+    state.category = typeof parsed.category === "string" ? parsed.category : "all";
+    state.categoryFilters = Array.isArray(parsed.categoryFilters) ? parsed.categoryFilters : [];
     state.showReading = Boolean(parsed.showReading);
     state.quizShowReading = parsed.quizShowReading !== false;
     state.keepFlipped = Boolean(parsed.keepFlipped);
@@ -577,6 +623,8 @@ function saveSettings() {
   localStorage.setItem(
     SETTINGS_KEY,
     JSON.stringify({
+      category: state.category,
+      categoryFilters: state.categoryFilters,
       showReading: state.showReading,
       quizShowReading: state.quizShowReading,
       keepFlipped: state.keepFlipped,
@@ -722,7 +770,7 @@ function getKanjiScopeLabel() {
     return `직접 선택한 단어 ${state.kanjiWordSelection.length}개에서 추출 · 관련 단어는 전체 단어장`;
   }
   if (state.selectedOnly) return `선택 단어 ${getDeck().length}개에서 추출 · 관련 단어는 전체 단어장`;
-  if (state.category !== "all") return `${state.category}에서 추출 · 관련 단어는 전체 단어장`;
+  if (state.category !== "all") return `${getCategoryFilterLabel()}에서 추출 · 관련 단어는 전체 단어장`;
   return "현재 학습 범위에서 추출 · 관련 단어는 전체 단어장";
 }
 
@@ -777,7 +825,8 @@ function matchesSearch(word) {
 
 function matchesStudyFilters(word) {
   if (!matchesSearch(word)) return false;
-  if (state.category !== "all" && !getWordCategories(word).includes(state.category)) return false;
+  const categories = getCategoryFilters();
+  if (categories.length && !categories.some((category) => getWordCategories(word).includes(category))) return false;
   if (state.filter === "learning") return !isKnown(word.id);
   if (state.filter === "hard") return isHard(word.id);
   if (state.filter === "known") return isKnown(word.id);
@@ -828,6 +877,7 @@ function markStudied(id) {
 function renderCategoryFilter() {
   const select = $("#categoryFilter");
   const categories = getOrderedCategories();
+  setCategoryFilterState(getCategoryFilters());
 
   select.textContent = "";
   select.add(new Option("전체 묶음", "all"));
@@ -847,10 +897,36 @@ function renderCategoryFilter() {
     select.add(new Option(category, category));
   });
 
-  if (state.category !== "all" && !categories.includes(state.category)) {
-    state.category = "all";
+  if (state.category === MULTIPLE_CATEGORY_FILTER) {
+    const option = new Option(`선택 분류: ${getCategoryFilterLabel()}`, MULTIPLE_CATEGORY_FILTER);
+    option.disabled = true;
+    select.add(option);
   }
   select.value = state.category;
+  renderWordbookFilterControls();
+}
+
+function renderWordbookFilterControls() {
+  const container = $("#wordbookCategoryOptions");
+  const selected = getCategoryFilters();
+  if (!container.childElementCount) {
+    const categories = getOrderedCategories();
+    const ordered = ["N4", "동사", ...categories.filter((category) => !["N4", "동사"].includes(category))]
+      .filter((category) => categories.includes(category));
+    const counts = new Map(categories.map((category) => [category, 0]));
+    getAllWords().forEach((word) => getWordCategories(word).forEach((category) => counts.set(category, counts.get(category) + 1)));
+    container.innerHTML = ordered.map((category) => `
+      <label class="wordbook-filter-option">
+        <input type="checkbox" data-wordbook-filter-category="${escapeHtml(category)}" />
+        <span>${escapeHtml(category)}<small>${counts.get(category)}개</small></span>
+      </label>
+    `).join("");
+  }
+  container.querySelectorAll("[data-wordbook-filter-category]").forEach((input) => {
+    input.checked = selected.includes(input.dataset.wordbookFilterCategory);
+  });
+  $("#wordbookFilterSummary").textContent = getCategoryFilterLabel();
+  $("#clearCategoryFilters").disabled = !selected.length;
 }
 
 function renderStats() {
@@ -868,7 +944,7 @@ function renderCard() {
   const hasWord = Boolean(word);
   const opposite = getOppositeWord(word);
   const statusLabel = state.selectedOnly ? "선택 단어" : $("#deckFilter").selectedOptions[0]?.textContent || "전체 단어";
-  const categoryLabel = state.selectedOnly || state.category === "all" ? "" : ` · ${state.category}`;
+  const categoryLabel = state.selectedOnly || state.category === "all" ? "" : ` · ${getCategoryFilterLabel()}`;
 
   $("#deckLabel").textContent = `${statusLabel}${categoryLabel}`;
   $("#cardCount").textContent = hasWord ? `${state.cardIndex + 1} / ${deck.length}` : "0 / 0";
@@ -1024,6 +1100,7 @@ function renderOppositeWordGrid(words, category) {
 }
 
 function renderWordbookCategory(category, words) {
+  if (!isWordbookCategoryVisible(category)) return "";
   const groupWords = words.filter((word) => getWordCategories(word).includes(category));
   if (!groupWords.length) return "";
 
@@ -1049,7 +1126,7 @@ function renderWordbookCategory(category, words) {
 
 function renderAdjectiveGroup(group, words) {
   const visibleCategories = group.categories.filter((category) =>
-    words.some((word) => getWordCategories(word).includes(category))
+    isWordbookCategoryVisible(category) && words.some((word) => getWordCategories(word).includes(category))
   );
   if (!visibleCategories.length) return "";
 
@@ -1076,6 +1153,8 @@ function renderAdjectiveGroup(group, words) {
 function renderMiniWordbook() {
   const words = getPickerWords();
   const selectedCount = state.selectedIds.length;
+  $("#listCount").textContent = `${words.length}개`;
+  renderWordbookFilterControls();
 
   $("#selectionCount").textContent = state.selectedOnly && selectedCount ? `${selectedCount}개 학습 중` : `${selectedCount}개 선택`;
   $("#studySelected").disabled = selectedCount === 0;
@@ -1114,7 +1193,6 @@ function renderMiniWordbook() {
 
 function renderWordList() {
   const deck = getDeck();
-  $("#listCount").textContent = `${deck.length}개`;
   $("#wordbookLaunchCount").textContent = `${deck.length}개`;
   $("#oppositeLaunchCount").textContent = `${getOppositePairs().length}쌍`;
   $("#kanjiLaunchCount").textContent = `${getKanjiStudyWords().length}개`;
@@ -1798,7 +1876,7 @@ function renderOppositePairOption(pair, selectedPairKeys) {
 function getOppositeRangeLabel() {
   if (Array.isArray(state.oppositePairSelection)) return "직접 선택";
   if (state.selectedOnly) return "단어장 선택";
-  if (state.category !== "all") return state.category;
+  if (state.category !== "all") return getCategoryFilterLabel();
   if (state.filter !== "all" || state.search) return "현재 학습 범위";
   return "전체";
 }
@@ -1912,7 +1990,7 @@ function renderOppositeStudy() {
     ? "선택 단어 기준"
     : state.category === "all"
       ? "전체 반의어"
-      : state.category;
+      : getCategoryFilterLabel();
 
   $("#oppositeScopeLabel").textContent = scopeText;
   $("#oppositePairProgress").textContent = pair ? `${state.opposite.pairIndex + 1} / ${pairs.length}` : "0 / 0";
@@ -3643,6 +3721,12 @@ function bindEvents() {
   $("#retryTextForm").addEventListener("submit", answerRetryText);
   $("#openWordbook").addEventListener("click", openWordbookModal);
   $("#closeWordbook").addEventListener("click", closeWordbookModal);
+  $("#wordbookCategoryOptions").addEventListener("change", () => {
+    const categories = [...$("#wordbookCategoryOptions").querySelectorAll("input:checked")]
+      .map((input) => input.dataset.wordbookFilterCategory);
+    applyCategoryFilters(categories);
+  });
+  $("#clearCategoryFilters").addEventListener("click", () => applyCategoryFilters([]));
   $("#wordbookModal").addEventListener("click", (event) => {
     if (event.target.id === "wordbookModal") closeWordbookModal();
   });
@@ -3767,8 +3851,8 @@ function bindEvents() {
   });
 
   $("#categoryFilter").addEventListener("change", (event) => {
-    state.category = event.target.value;
-    resetDeckView();
+    if (event.target.value === MULTIPLE_CATEGORY_FILTER) return;
+    applyCategoryFilters(event.target.value === "all" ? [] : [event.target.value]);
   });
 
   $("#cardLimitInput").addEventListener("input", (event) => {
@@ -4035,7 +4119,7 @@ function bindEvents() {
     }
 
     const activeTag = document.activeElement?.tagName?.toLowerCase();
-    if (["input", "select", "textarea", "button"].includes(activeTag)) return;
+    if (["input", "select", "textarea", "button", "summary"].includes(activeTag)) return;
 
     if (event.key === " ") {
       event.preventDefault();
